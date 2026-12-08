@@ -1,0 +1,7 @@
+*.gif
+*.mp4
+.DS_Store
+imgs.json
+imgs.local.json
+Jeff.local.html
+Jeff.html
