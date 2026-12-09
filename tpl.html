@@ -187,7 +187,7 @@ Sapphire #1c3f7a
 Scarlet #c8281e
 Slate #4b5560`;let PAL=[];const parsePal=x=>{PAL=x.split("\n").map(l=>{const m=l.match(/#([0-9a-f]{6})/i);return m?"#"+m[1]:null}).filter(Boolean)};parsePal(PAL_TXT);
 let curLoop=0;const lo=()=>S.stripRandImg?curLoop*10007:0;const seqC={};function pick(j,n){if(!S.stripRandImg)return(j+1)%n;const k=n+"_"+S.imgSeed+"_"+lo();if(Object.keys(seqC).length>200)for(const x in seqC)delete seqC[x];if(!seqC[k]){const R=rngS(S.imgSeed*7919+n+lo()),q=[];let prev=0;for(let x=0;x<n;x++){let v=Math.floor(R()*n);let g=0;while(v===prev&&n>2&&g++<20)v=Math.floor(R()*n);q.push(v);prev=v}q[n-1]=0;seqC[k]=q}return seqC[k][j]}
-function baseBand(w,h){if(!S.stripDuo||!PAL.length)return null;const R=rngS(31337+lo()),n2=PAL.length,ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6);if(pr*100>=S.duoP)return null;let ch=PAL[ci%n2],cs=null;if(n2>1){cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch]}return{horiz:false,p0:0,p1:w,col:ch,sh:S.duoShadow?cs:null,neg:false}}
+function baseBand(w,h){if(!(S.stripDuo||S.duoShadow)||!PAL.length)return null;const R=rngS(31337+lo()),n2=PAL.length,ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6);let ch=PAL[ci%n2],cs=null;if(n2>1){cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch]}return{horiz:false,p0:0,p1:w,col:S.stripDuo&&pr*100<S.duoP?ch:null,sh:S.duoShadow?cs:null,neg:false}}
 let _sc=null,_sk="",_si=0;
 function stripsDraw(c,w,h,A,i,lp){const n=A.length,F=c.filter;if(n<2){const bb=baseBand(w,h);if(bb)putBand(c,w,h,A[0].img,bb);else drawImg(c,w,h,A[0].img,0);return}
  const key=JSON.stringify([w,h,F,S,A.map(x=>x.src),lo()]);
