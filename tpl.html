@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exhibition loop</title>
+<title>Jeff</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces/full.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit/wght.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -359,7 +359,7 @@ function pickNext(){const pool=SQ.items.filter(themeBy);if(!pool.length)return n
  if(S.seqMode==="order"){SQ.i=(SQ.i+1)%pool.length;return pool[SQ.i]}
  if(!SQ.bag.length){SQ.bag=pool.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);if(pool.length>1&&SQ.bag[0]===SQ.last)SQ.bag.push(SQ.bag.shift())}
  return SQ.bag.shift()}
-function seqStep(){const n=pickNext();if(!n){SQ.on=false;renderQ();return}const th=themeBy(n);SQ.last=SQ.cur=n;curTheme=THEMES.indexOf(th);applyTheme(th);SQ.t0=performance.now();renderT();updQ()}
+function seqStep(){const n=pickNext();if(!n){SQ.on=false;renderQ();return}const th=themeBy(n);SQ.last=SQ.cur=n;curTheme=THEMES.indexOf(th);newRot();applyTheme(th);SQ.t0=performance.now();renderT();updQ()}
 function updQ(){const e=$("qstat");if(!e)return;e.textContent=SQ.on?`playing: ${SQ.cur?nm(SQ.cur):"…"} · next in ${Math.max(0,Math.ceil(S.seqDur-(performance.now()-SQ.t0)/1000))}s`:(SQ.items.length?SQ.items.length+" in the stack · "+(S.seqMode==="order"?"in order":"random order")+" · "+(SQ.items.length*S.seqDur)+"s per pass":"stack is empty")}
 setInterval(()=>{if(SQ.on&&!busy&&performance.now()-SQ.t0>=S.seqDur*1000)seqStep();updQ()},400);
 function renderQ(){const box=$("qitems");box.innerHTML="";SQ.items.forEach((n,i)=>{const r=document.createElement("div");r.className="scene";const g=document.createElement("div");g.className="scene-go";g.style.cursor="default";g.innerHTML="<kbd>"+(i+1)+"</kbd><span></span>";g.querySelector("span").textContent=nm(n);
@@ -381,7 +381,7 @@ $("qexp").onclick=async()=>{if(busy||!act().length)return;const names=SQ.items.f
  const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:Math.min(40e6,w*h*6)}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
  const D=S.seqDur*1000,done=new Promise(r=>rec.onstop=r);rec.start();
- for(let k=0;k<order.length;k++){if(k>0)applyTheme(themeBy(order[k]));_expT=D;const s=performance.now();
+ for(let k=0;k<order.length;k++){if(k>0)applyTheme(themeBy(order[k]));newRot();_expT=D;const s=performance.now();
   await new Promise(r=>{const f=n=>{const e=n-s;draw(x,w,h,e);prog((k+Math.min(1,e/D))/order.length);msg(`recording ${k+1}/${order.length}: ${nm(order[k])} · ${(e/1000).toFixed(0)}/${S.seqDur}s`);e<D?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
  _expT=0;rec.stop();await done;const ext=mt.includes("mp4")?"mp4":"webm",bl=new Blob(ch,{type:mt});save(bl,ext,w,h);msg(`${ext} saved · ${order.length} themes · ${(bl.size/1e6).toFixed(1)} MB`);prog(0);lock(false);applyTheme(keep);SQ.on=was;if(was)SQ.t0=performance.now();renderQ()};
 renderQ();
