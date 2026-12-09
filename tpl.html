@@ -304,9 +304,12 @@ $("xv").onclick=async()=>{if(!act().length||busy)return;if(S.colRand)reseed();ne
  const T=S.clipSec>0?S.clipSec*1000:total();_expT=T;const done=new Promise(r=>rec.onstop=r);rec.start();const s=performance.now();
  await new Promise(r=>{const f=n=>{const e=n-s;draw(x,w,h,e);prog(Math.min(1,e/T));msg(`recording in real time… ${(e/1000).toFixed(1)} / ${(T/1000).toFixed(1)}s`);e<T?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
  _expT=0;rec.stop();await done;const ext=mt.includes("mp4")?"mp4":"webm";const bl=new Blob(ch,{type:mt});save(bl,ext,w,h);msg(`${ext} saved · ${(bl.size/1e6).toFixed(1)} MB`);prog(0);lock(false)};
-$("xg").onclick=async()=>{if(!act().length||busy)return;if(S.colRand)reseed();newRot();lock(true);const[w,h]=size(S.gifScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});
+$("xg").onclick=async()=>{if(!act().length||busy)return;const stk=SQ.items.filter(themeBy);if(S.colRand)reseed();newRot();lock(true);const[w,h]=size(S.gifScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});
  const A=act().length,cy=cyc(),{H,Tm}=tm(),steps=noTr()?0:Math.max(1,Math.round(Tm/1000*S.gifFps)),fr=[];
- if(infoOn()||S.clipSec>0){const T=S.clipSec>0?S.clipSec*1000:total();_expT=T;const dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
+ if(stk.length){let ord=stk.slice();if(S.seqMode!=="order")ord=ord.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);const keep=snap(),was=SQ.on;SQ.on=false;const T=S.seqDur*1000,dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
+  for(let k=0;k<ord.length;k++){applyTheme(themeBy(ord[k]));newRot();_expT=T;prev=null;for(let tt=0;tt<T;tt+=dt){draw(x,w,h,tt);const d=x.getImageData(0,0,w,h).data;if(prev&&sm(prev.d,d))prev.ms+=dt;else{prev={d,ms:dt};fr.push(prev)}if(fr.length%4===0){prog(.3*(k+tt/T)/ord.length);msg(`rendering ${k+1}/${ord.length}: ${nm(ord[k])} · ${fr.length} frames`);await new Promise(r=>setTimeout(r))}}}
+  applyTheme(keep);SQ.on=was;if(was)SQ.t0=performance.now()}
+ else if(infoOn()||S.clipSec>0){const T=S.clipSec>0?S.clipSec*1000:total();_expT=T;const dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
   for(let tt=0;tt<T;tt+=dt){draw(x,w,h,tt);const d=x.getImageData(0,0,w,h).data;if(prev&&sm(prev.d,d))prev.ms+=dt;else{prev={d,ms:dt};fr.push(prev)}if(fr.length%4===0){prog(.3*tt/T);msg(`rendering frames… ${fr.length}`);await new Promise(r=>setTimeout(r))}}}
  else for(let i=0;i<A;i++){if(H>0){draw(x,w,h,i*cy+1);fr.push({d:x.getImageData(0,0,w,h).data,ms:H})}
   for(let k=0;k<steps;k++){draw(x,w,h,i*cy+H+(k+1)/(steps+1)*Tm);fr.push({d:x.getImageData(0,0,w,h).data,ms:Tm/steps})}
@@ -362,7 +365,7 @@ addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||["INPUT","TEXT
 renderT();
 const QKEY="exh_seqs";let SEQS=[];try{SEQS=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}
 THEMES.length&&0;const migQ=()=>{SEQS.forEach(q=>{q.items=q.items.map(v=>{const f=THEMES.find(x=>x.id===v)||THEMES.find(x=>x.name===v);return f?f.id:v})})};migQ();const persistQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(SEQS))}catch(e){toast("Couldn't save to this browser. Use Export all to back up.","info",7000)}};
-const SQ={items:[],on:false,t0:0,bag:[],last:null,cur:null,i:-1},themeBy=n=>THEMES.find(x=>x.id===n)||THEMES.find(x=>x.name===n),nm=n=>{const f=themeBy(n);return f?f.name:"(missing)"};
+const SQ={items:(()=>{try{const a=JSON.parse(localStorage.getItem("exh_stack")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}})(),on:false,t0:0,bag:[],last:null,cur:null,i:-1},themeBy=n=>THEMES.find(x=>x.id===n)||THEMES.find(x=>x.name===n),nm=n=>{const f=themeBy(n);return f?f.name:"(missing)"};
 function pickNext(){const pool=SQ.items.filter(themeBy);if(!pool.length)return null;
  if(S.seqMode==="order"){SQ.i=(SQ.i+1)%pool.length;return pool[SQ.i]}
  if(!SQ.bag.length){SQ.bag=pool.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);if(pool.length>1&&SQ.bag[0]===SQ.last)SQ.bag.push(SQ.bag.shift())}
@@ -370,7 +373,7 @@ function pickNext(){const pool=SQ.items.filter(themeBy);if(!pool.length)return n
 function seqStep(){const n=pickNext();if(!n){SQ.on=false;renderQ();return}const th=themeBy(n);SQ.last=SQ.cur=n;curTheme=THEMES.indexOf(th);newRot();applyTheme(th);SQ.t0=performance.now();renderT();updQ()}
 function updQ(){const e=$("qstat");if(!e)return;e.textContent=SQ.on?`playing: ${SQ.cur?nm(SQ.cur):"…"} · next in ${Math.max(0,Math.ceil(S.seqDur-(performance.now()-SQ.t0)/1000))}s`:(SQ.items.length?SQ.items.length+" in the stack · "+(S.seqMode==="order"?"in order":"random order")+" · "+(SQ.items.length*S.seqDur)+"s per pass":"stack is empty")}
 setInterval(()=>{if(SQ.on&&!busy&&performance.now()-SQ.t0>=S.seqDur*1000)seqStep();updQ()},400);
-function renderQ(){const box=$("qitems");box.innerHTML="";SQ.items.forEach((n,i)=>{const r=document.createElement("div");r.className="scene";const g=document.createElement("div");g.className="scene-go";g.style.cursor="default";g.innerHTML="<kbd>"+(i+1)+"</kbd><span></span>";g.querySelector("span").textContent=nm(n);
+function renderQ(){try{localStorage.setItem("exh_stack",JSON.stringify(SQ.items))}catch(e){}const box=$("qitems");box.innerHTML="";SQ.items.forEach((n,i)=>{const r=document.createElement("div");r.className="scene";const g=document.createElement("div");g.className="scene-go";g.style.cursor="default";g.innerHTML="<kbd>"+(i+1)+"</kbd><span></span>";g.querySelector("span").textContent=nm(n);
  const mk=(txt,ti,fn)=>{const b=document.createElement("button");b.type="button";b.className="scene-del";b.title=ti;b.textContent=txt;b.onclick=fn;return b};
  r.append(g,mk("↑","Move up",()=>{if(i>0){[SQ.items[i-1],SQ.items[i]]=[SQ.items[i],SQ.items[i-1]];renderQ()}}),mk("↓","Move down",()=>{if(i<SQ.items.length-1){[SQ.items[i+1],SQ.items[i]]=[SQ.items[i],SQ.items[i+1]];renderQ()}}),mk("×","Remove",()=>{SQ.items.splice(i,1);renderQ()}));box.appendChild(r)});
  if(!SQ.items.length){const h=document.createElement("div");h.className="hint";h.textContent="nothing stacked yet";box.appendChild(h)}
