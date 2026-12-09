@@ -84,7 +84,8 @@ const $=id=>document.getElementById(id),cv=$("cv"),cx=cv.getContext("2d");
 let COLSEED=Math.floor(Math.random()*1e9);const CS=()=>S.colRand?COLSEED:0,reseed=()=>{COLSEED=Math.floor(Math.random()*1e9)};const ease=p=>p*p*(3-2*p);const sm=x=>x*x*(3-2*x),SE=()=>S.sheetEase,LK=()=>S.landAmt/100,SC=(i,pc)=>S.oneOn?S.oneCol:pc;const rngS=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const MIPS=[1100,2200];function mkMips(im){const W=im.naturalWidth,H=im.naturalHeight,L=Math.max(W,H);im.__mips=[];for(const e of MIPS){if(L<=e*1.15)break;const k=e/L,c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);im.__mips.push([e,c])}}
 function load(src,name){return new Promise(r=>{const im=new Image();im.onload=()=>{try{mkMips(im)}catch(e){im.__mips=[]}r({img:im,name,src,on:true})};im.src=src})}
-const act=()=>items.filter(x=>x.on);const actR=()=>{const A=act(),n=A.length;if(!S.startRand||n<2)return A;const r=(S._rot||0)%n;return A.slice(r).concat(A.slice(0,r))};const newRot=()=>{S._rot=Math.floor(Math.random()*1e6)};
+const act=()=>items.filter(x=>x.on);const _rc={};function rotFor(L,n){if(!S.startRand||n<2)return 0;if(busy&&(!_expT||_expT<=n*cyc()+1))L=0;const key=(S._rot||0)+"|"+n;let o=_rc[key];if(!o){if(Object.keys(_rc).length>20)for(const k in _rc)delete _rc[k];o=_rc[key]={a:[(S._rot||0)%n],R:rngS((S._rot||0)*31+n)}}while(o.a.length<=L){const p=o.a[o.a.length-1];o.a.push((p+1+Math.floor(o.R()*(n-1)))%n)}return o.a[L]}
+const actR=()=>{const A=act(),n=A.length;if(n<2)return A;const r=rotFor(typeof curLoop==="number"?curLoop:0,n);return A.slice(r).concat(A.slice(0,r))};const newRot=()=>{S._rot=Math.floor(Math.random()*1e6)};
 const noTr=()=>S.kind==="cut"&&S.stripDir==="off";const tm=()=>S.stripDir!=="off"?{H:S.stripNoHold?0:S.hold,Tm:S.stripBuild}:{H:S.hold,Tm:S.trans};const cyc=()=>tm().H+(noTr()?0:tm().Tm);
 const introBlocks=()=>{const o=[];if(S.logoOn)o.push({kind:"logo"});if(S.titleOn&&S.titleTxt.trim())o.push({big:1,lines:S.titleTxt.trim().split(/\n/),sub:S.subTxt.trim()});if(S.infoOn&&S.infoTxt.trim())S.infoTxt.split(/\n\s*\n/).forEach(p=>{const l=p.split("\n").map(s=>s.trim()).filter(Boolean);if(l.length)o.push({big:0,lines:l})});if(S.creditOn)o.push({kind:"credit"});return o};
 const infoOn=()=>S.introOn&&introBlocks().length>0;
@@ -189,16 +190,16 @@ Slate #4b5560`;let PAL=[];const parsePal=x=>{PAL=x.split("\n").map(l=>{const m=l
 let curLoop=0;const lo=()=>S.stripRandImg?curLoop*10007:0;const seqC={};function pick(j,n){if(!S.stripRandImg)return(j+1)%n;const k=n+"_"+S.imgSeed+"_"+lo();if(Object.keys(seqC).length>200)for(const x in seqC)delete seqC[x];if(!seqC[k]){const R=rngS(S.imgSeed*7919+n+lo()),q=[];let prev=0;for(let x=0;x<n;x++){let v=Math.floor(R()*n);let g=0;while(v===prev&&n>2&&g++<20)v=Math.floor(R()*n);q.push(v);prev=v}q[n-1]=0;seqC[k]=q}return seqC[k][j]}
 function baseBand(w,h){if(!(S.stripDuo||S.duoShadow)||!PAL.length)return null;const R=rngS(31337+lo()),n2=PAL.length,ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6);let ch=PAL[ci%n2],cs=null;if(n2>1){cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch]}return{horiz:false,p0:0,p1:w,col:S.stripDuo&&pr*100<S.duoP?ch:null,sh:S.duoShadow?cs:null,neg:false}}
 let _sc=null,_sk="",_si=0;
-function stripsDraw(c,w,h,A,i,lp){const n=A.length,F=c.filter;if(n<2){const bb=baseBand(w,h);if(bb)putBand(c,w,h,A[0].img,bb);else drawImg(c,w,h,A[0].img,0);return}
- const key=JSON.stringify([w,h,F,S,A.map(x=>x.src),lo()]);
+function stripsDraw(c,w,h,A,i,lp,nb){const n=A.length,F=c.filter;if(n<2){const bb=baseBand(w,h);if(bb)putBand(c,w,h,A[0].img,bb);else drawImg(c,w,h,A[0].img,0);return}
+ const key=JSON.stringify([w,h,F,S,A.map(x=>x.src),nb&&nb.src,lo()]);
  if(!_sc||_sk!==key||_si>i){_sc=mkCv(_sc,w,h);const g=_sc.getContext("2d");g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over";g.filter=F;const bb=baseBand(w,h);if(bb)putBand(g,w,h,A[0].img,bb);else drawImg(g,w,h,A[0].img,0);_sk=key;_si=0}
- const g=_sc.getContext("2d");g.filter=F;while(_si<i){for(const b of slotBands(_si,n,w,h))putBand(g,w,h,A[pick(_si,n)].img,b);_si++}
+ const g=_sc.getContext("2d");g.filter=F;while(_si<i){for(const b of slotBands(_si,n,w,h))putBand(g,w,h,_si===n-1?nb:A[pick(_si,n)].img,b);_si++}
  c.filter="none";c.drawImage(_sc,0,0);c.filter=F;
- if(lp>0)for(const b of slotBands(i,n,w,h))if(b.at*.9<=lp)putBand(c,w,h,A[pick(i,n)].img,b)}
-function drawScene(c,w,h,t){c.filter="none";c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,w,h);const A=actR(),n=A.length;if(!n)return -1;
- const cy=cyc(),T=n*cy;curLoop=Math.max(0,Math.floor(t/T));t=((t%T)+T)%T;const i=Math.floor(t/cy),l=t-i*cy,a=A[i].img,b=A[(i+1)%n].img;
+ if(lp>0)for(const b of slotBands(i,n,w,h))if(b.at*.9<=lp)putBand(c,w,h,i===n-1?nb:A[pick(i,n)].img,b)}
+function drawScene(c,w,h,t){c.filter="none";c.globalAlpha=1;c.fillStyle="#000";c.fillRect(0,0,w,h);const A0=act(),n=A0.length;if(!n)return -1;
+ const cy=cyc(),T=n*cy;curLoop=Math.max(0,Math.floor(t/T));const rr=k=>A0.slice(k).concat(A0.slice(0,k)),A=rr(rotFor(curLoop,n)),nb=A0[rotFor(curLoop+1,n)].img;t=((t%T)+T)%T;const i=Math.floor(t/cy),l=t-i*cy,a=A[i].img,b=i===n-1?nb:A[(i+1)%n].img;
  const F=`brightness(${S.bright}) contrast(${S.contrast}) saturate(${S.sat})${S.grey?' grayscale(1)':''}`;c.filter=F;
- if(S.stripDir!=="off"){stripsDraw(c,w,h,A,i,Math.max(0,(l-tm().H)/tm().Tm));c.filter="none";return i}
+ if(S.stripDir!=="off"){stripsDraw(c,w,h,A,i,Math.max(0,(l-tm().H)/tm().Tm),nb);c.filter="none";return i}
  if(l<S.hold||S.kind==="cut"){drawImg(c,w,h,a,0);c.filter="none";return i}
  const p=ease((l-S.hold)/S.trans);
  if(S.kind==="fade"){drawImg(c,w,h,a,0);c.globalAlpha=p;drawImg(c,w,h,b,0)}
