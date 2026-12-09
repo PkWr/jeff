@@ -306,7 +306,7 @@ $("xv").onclick=async()=>{if(!act().length||busy)return;if(SQ.items.filter(theme
  _expT=0;rec.stop();await done;const ext=mt.includes("mp4")?"mp4":"webm";const bl=new Blob(ch,{type:mt});save(bl,ext,w,h);msg(`${ext} saved · ${(bl.size/1e6).toFixed(1)} MB`);prog(0);lock(false)};
 $("xg").onclick=async()=>{if(!act().length||busy)return;const stk=SQ.items.filter(themeBy);if(S.colRand)reseed();newRot();lock(true);const[w,h]=size(S.gifScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});
  const A=act().length,cy=cyc(),{H,Tm}=tm(),steps=noTr()?0:Math.max(1,Math.round(Tm/1000*S.gifFps)),fr=[];
- if(stk.length){let ord=stk.slice();if(S.seqMode!=="order")ord=ord.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);const keep=snap(),was=SQ.on;SQ.on=false;const T=S.seqDur*1000,dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
+ if(stk.length){let ord=stk.slice();const keep=snap(),was=SQ.on;SQ.on=false;const T=S.seqDur*1000,dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
   for(let k=0;k<ord.length;k++){applyTheme(themeBy(ord[k]));newRot();_expT=T;prev=null;for(let tt=0;tt<T;tt+=dt){draw(x,w,h,tt);const d=x.getImageData(0,0,w,h).data;if(prev&&sm(prev.d,d))prev.ms+=dt;else{prev={d,ms:dt};fr.push(prev)}if(fr.length%4===0){prog(.3*(k+tt/T)/ord.length);msg(`rendering ${k+1}/${ord.length}: ${nm(ord[k])} · ${fr.length} frames`);await new Promise(r=>setTimeout(r))}}}
   applyTheme(keep);SQ.on=was;if(was)SQ.t0=performance.now()}
  else if(infoOn()||S.clipSec>0){const T=S.clipSec>0?S.clipSec*1000:total();_expT=T;const dt=1000/S.gifFps,sm=(a,b)=>{for(let q=0;q<a.length;q+=97)if(a[q]!==b[q])return false;return a.length===b.length};let prev=null;
@@ -387,7 +387,7 @@ $("qplay").onclick=()=>{if(SQ.on){SQ.on=false;renderQ();return}if(!SQ.items.filt
 $("qsave").onclick=()=>{if(!SQ.items.length){toast("Nothing to save yet. Press + on a saved theme (Show tab, Themes) to add it to the stack first.","info",6000);return}const n=$("qname").value.trim()||("Sequence "+(SEQS.length+1)),q={name:n,items:SQ.items.slice(),mode:S.seqMode,dur:S.seqDur},k=SEQS.findIndex(x=>x.name===n);k>=0?SEQS[k]=q:SEQS.push(q);$("qname").value="";persistQ();renderQ();toast("Saved sequence “"+n+"”","info",3000)};
 $("qname").onkeydown=e=>{if(e.key==="Enter")$("qsave").click()};
 $("qexp").onclick=async()=>{if(busy||!act().length)return;const names=SQ.items.filter(themeBy);if(!names.length){msg("stack some saved themes first");return}
- let order=names.slice();if(S.seqMode!=="order")order=order.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ let order=names.slice();
  const keep=snap(),was=SQ.on;SQ.on=false;applyTheme(themeBy(order[0]));lock(true);const[w,h]=size(S.vidScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
  const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:Math.min(40e6,w*h*6)}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
