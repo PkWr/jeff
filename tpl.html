@@ -340,11 +340,13 @@ async function gif(fr,w,h){msg("building palette…");const S_=[];const N=w*h;co
 /* themes (saved settings, like Spot scenes) */
 const TKEY="exh_themes";let THEMES=[];try{THEMES=JSON.parse(localStorage.getItem(TKEY)||"[]")}catch(e){}let curTheme=-1;
 const uid=()=>Math.random().toString(36).slice(2,9);THEMES.forEach(x=>{if(!x.id)x.id=uid()});const persistT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(THEMES))}catch(e){msg("couldn't save to this browser — use Export")}};
-function snap(){const s={...S};delete s.playing;delete s.seqDur;delete s.seqMode;delete s._rot;return{S:s,pal:$("pal").value,frames:items.map(x=>({name:x.name,on:x.on}))}}
+function snap(){const s={...S};delete s.playing;delete s.seqDur;delete s.seqMode;delete s._rot;PJ.forEach(([i,k])=>delete s[k]);return{S:s,pal:$("pal").value,frames:items.map(x=>({name:x.name,on:x.on}))}}
 const TOGS=[["sece","sheetEase"],["crb","colRand"],["sone","oneOn"],["fit","fit"],["nh","stripNoHold"],["ri","stripRandImg"],["rn","randN"],["rt","randT"],["du","stripDuo"],["acb","accent"],["ngb","negOn"],["dsh","duoShadow"],["lg","logoOn"],["cg","creditOn"],["tg","titleOn"],["ig","infoOn"],["ing","introOn"],["ifb","introFirst"],["ac","autoContrast"]];
 const SELS=[["creditWt","creditWt"],["titleWt","titleWt"],["subWt","subWt"],["infoWt","infoWt"],["tfs","titleFont"],["preset","preset"],["kind","kind"],["sdir","stripDir"],["gs","gifScale"],["vs","vidScale"]];
-const TXTS=[["onec","oneCol"],["ttx","titleTxt"],["stx","subTxt"],["itx","infoTxt"],["ctx","creditTxt"],["curl","creditUrl"]];
-function applyTheme(th){const L=Object.assign({},th.S);[["titleSize","titlePt"],["infoSize","infoPt"],["x","y"]].forEach(([o,n])=>{if(L[n]===undefined&&L[o]!==undefined)L[n]=Math.round(L[o]*10.8)});
+const TXTS=[["onec","oneCol"]],PJ=[["ttx","titleTxt"],["stx","subTxt"],["itx","infoTxt"],["ctx","creditTxt"],["curl","creditUrl"]];
+try{const o=JSON.parse(localStorage.getItem("exh_proj")||"{}");PJ.forEach(([id,k])=>{if(typeof o[k]==="string"){S[k]=o[k];$(id).value=o[k]}})}catch(e){}
+PJ.forEach(([id,k])=>$(id).addEventListener("input",()=>{try{localStorage.setItem("exh_proj",JSON.stringify(Object.fromEntries(PJ.map(([i,kk])=>[kk,S[kk]]))))}catch(e){}}));
+function applyTheme(th){const L=Object.assign({},th.S);PJ.forEach(([i,k])=>delete L[k]);[["titleSize","titlePt"],["infoSize","infoPt"],["x","y"]].forEach(([o,n])=>{if(L[n]===undefined&&L[o]!==undefined)L[n]=Math.round(L[o]*10.8)});
  document.querySelectorAll('input[type=range]').forEach(r=>{if(L[r.id]!==undefined){r.value=L[r.id];r.dispatchEvent(new Event("input"))}});
  SELS.forEach(([id,k])=>{const e=$(id);if(L[k]===undefined)return;const o=[...e.options].find(o=>o.value===String(L[k])||Number(o.value)===Number(L[k]));if(o){e.value=o.value;e.dispatchEvent(new Event("change"))}});
  TOGS.forEach(([id,k])=>{if(L[k]!==undefined&&S[k]!==L[k])$(id).click()});
