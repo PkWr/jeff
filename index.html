@@ -353,7 +353,7 @@ $("timp").onclick=()=>$("tfile").click();$("tfile").onchange=async e=>{try{let a
 addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;if(/^[1-9]$/.test(e.key)){const i=+e.key-1;if(THEMES[i]){curTheme=i;applyTheme(THEMES[i]);renderT()}}});
 renderT();
 const QKEY="exh_seqs";let SEQS=[];try{SEQS=JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){}
-THEMES.length&&0;const migQ=()=>{SEQS.forEach(q=>{q.items=q.items.map(v=>{const f=THEMES.find(x=>x.id===v)||THEMES.find(x=>x.name===v);return f?f.id:v})})};migQ();const persistQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(SEQS))}catch(e){msg("couldn't save to this browser — use Export all")}};
+THEMES.length&&0;const migQ=()=>{SEQS.forEach(q=>{q.items=q.items.map(v=>{const f=THEMES.find(x=>x.id===v)||THEMES.find(x=>x.name===v);return f?f.id:v})})};migQ();const persistQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(SEQS))}catch(e){toast("Couldn't save to this browser. Use Export all to back up.","info",7000)}};
 const SQ={items:[],on:false,t0:0,bag:[],last:null,cur:null,i:-1},themeBy=n=>THEMES.find(x=>x.id===n)||THEMES.find(x=>x.name===n),nm=n=>{const f=themeBy(n);return f?f.name:"(missing)"};
 function pickNext(){const pool=SQ.items.filter(themeBy);if(!pool.length)return null;
  if(S.seqMode==="order"){SQ.i=(SQ.i+1)%pool.length;return pool[SQ.i]}
@@ -373,7 +373,7 @@ function renderQ(){const box=$("qitems");box.innerHTML="";SQ.items.forEach((n,i)
 $("qmode").onchange=e=>{S.seqMode=e.target.value;SQ.bag=[];SQ.i=-1;updQ()};
 $("qclr").onclick=()=>{SQ.items=[];SQ.on=false;renderQ()};
 $("qplay").onclick=()=>{if(SQ.on){SQ.on=false;renderQ();return}if(!SQ.items.filter(themeBy).length){msg("stack some saved themes first");return}SQ.on=true;SQ.bag=[];SQ.i=-1;seqStep();renderQ()};
-$("qsave").onclick=()=>{if(!SQ.items.length){msg("stack some themes first");return}const n=$("qname").value.trim()||("Sequence "+(SEQS.length+1)),q={name:n,items:SQ.items.slice(),mode:S.seqMode,dur:S.seqDur},k=SEQS.findIndex(x=>x.name===n);k>=0?SEQS[k]=q:SEQS.push(q);$("qname").value="";persistQ();renderQ()};
+$("qsave").onclick=()=>{if(!SQ.items.length){toast("Nothing to save yet. Press + on a saved theme (Show tab, Themes) to add it to the stack first.","info",6000);return}const n=$("qname").value.trim()||("Sequence "+(SEQS.length+1)),q={name:n,items:SQ.items.slice(),mode:S.seqMode,dur:S.seqDur},k=SEQS.findIndex(x=>x.name===n);k>=0?SEQS[k]=q:SEQS.push(q);$("qname").value="";persistQ();renderQ();toast("Saved sequence “"+n+"”","info",3000)};
 $("qname").onkeydown=e=>{if(e.key==="Enter")$("qsave").click()};
 $("qexp").onclick=async()=>{if(busy||!act().length)return;const names=SQ.items.filter(themeBy);if(!names.length){msg("stack some saved themes first");return}
  let order=names.slice();if(S.seqMode!=="order")order=order.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
