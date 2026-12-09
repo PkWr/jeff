@@ -297,7 +297,7 @@ let idleT;addEventListener("mousemove",()=>{document.body.classList.remove("idle
 addEventListener("keydown",e=>{if((e.key==="c"||e.key==="C")&&!e.metaKey&&!e.ctrlKey&&!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){setCP(!document.body.classList.contains("cp-hidden"));return}if(e.code==="Space"&&!["INPUT","TEXTAREA","SELECT","BUTTON"].includes(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();S.playing=!S.playing;t0=performance.now()-tOff}});
 /* export helpers */
 const msg=m=>$("msg").textContent=m,prog=p=>$("prog").firstChild.style.width=p*100+"%",lock=b=>{busy=b;$("xg").disabled=$("xv").disabled=b};
-const save=(blob,ext,w,h)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=h===""?`exhibition-${w}.${ext}`:`exhibition-${w}x${h}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+const save=(blob,ext,w,h)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);const fm=({"4k":"4k-display",insta:"post",story:"story",square:"square"})[S.preset]||S.preset;a.download=h===""?`exhibition-${w}.${ext}`:`exhibition-${fm}-${w}x${h}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 $("xv").onclick=async()=>{if(!act().length||busy)return;if(S.colRand)reseed();newRot();lock(true);const[w,h]=size(S.vidScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
  const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:Math.min(40e6,w*h*6)}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
