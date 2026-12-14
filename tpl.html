@@ -298,11 +298,25 @@ document.body.appendChild($("reopen"));const setCP=h=>{document.body.classList.t
 let idleT;addEventListener("mousemove",()=>{document.body.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add("idle"),2500)});
 addEventListener("keydown",e=>{if((e.key==="c"||e.key==="C")&&!e.metaKey&&!e.ctrlKey&&!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){setCP(!document.body.classList.contains("cp-hidden"));return}if(e.code==="Space"&&!["INPUT","TEXTAREA","SELECT","BUTTON"].includes(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();S.playing=!S.playing;t0=performance.now()-tOff}});
 /* export helpers */
-const msg=m=>$("msg").textContent=m,prog=p=>$("prog").firstChild.style.width=p*100+"%",lock=b=>{busy=b;$("xg").disabled=$("xv").disabled=b;if($("pcb"))$("pcb").disabled=b};
+const msg=m=>$("msg").textContent=m,prog=p=>$("prog").firstChild.style.width=p*100+"%",lock=b=>{busy=b;$("xg").disabled=$("xv").disabled=b;if($("pcb"))$("pcb").disabled=$("pcp").disabled=b};
 const save=(blob,ext,w,h)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);const fm=({"4k":"4k-display",insta:"post",story:"story",square:"square"})[S.preset]||S.preset;a.download=h===""?`exhibition-${w}.${ext}`:`exhibition-${fm}-${w}x${h}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 
-sec("Print cover",`<div class="row2"><div><div class="lbl">Paper size</div><select id="pcs"><option value="A1">A1 · 594 × 841 mm</option><option value="A0">A0 · 841 × 1189 mm</option><option value="A2">A2 · 420 × 594 mm</option><option value="A3">A3 · 297 × 420 mm</option></select></div><div><div class="lbl">Resolution</div><select id="pcd"><option value="200">200 dpi</option><option value="150">150 dpi</option><option value="300">300 dpi</option></select></div></div><button class="btn go" id="pcb">Export print cover PDF</button><div class="hint">Renders the frame on screen right now, so pause on a frame you like. Strips, duotone, shadows, colours and all the Project text come through. Adds 3 mm bleed and crop marks. The PDF is one image, in RGB.</div>`);
+sec("Print cover",`<div class="row2"><div><div class="lbl">Paper size</div><select id="pcs"><option value="A1">A1 · 594 × 841 mm</option><option value="A0">A0 · 841 × 1189 mm</option><option value="A2">A2 · 420 × 594 mm</option><option value="A3">A3 · 297 × 420 mm</option></select></div><div><div class="lbl">Resolution</div><select id="pcd"><option value="200">200 dpi</option><option value="150">150 dpi</option><option value="300">300 dpi</option></select></div></div><button class="btn" id="pcp">Preview</button><button class="btn go" id="pcb">Export print cover PDF</button><div class="hint">Renders the frame on screen right now, so pause on a frame you like. Strips, duotone, shadows, colours and all the Project text come through. Adds 3 mm bleed and crop marks. The PDF is one image, in RGB.</div>`);
 const PSZ={A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420]};
+function printRender(W,H){const KS=["introW","titlePt","infoPt","subPt","creditPt","logoW","creditW"],keep={};KS.forEach(q=>keep[q]=S[q]);
+ try{const f=44/S.introW;KS.forEach(q=>{S[q]=q==="introW"?44:S[q]*f});PRINTL=[[.26,.535,1.5],[.27,.045,-3],[.73,.105,2.5],[.735,.535,-2.5]];
+  const cp=document.createElement("canvas");cp.width=W;cp.height=H;const c=cp.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,W,H);drawScene(c,W,H,tOff);drawInfo(c,W,H,1,1,0);return cp}
+ finally{KS.forEach(q=>{S[q]=keep[q]});PRINTL=null}}
+function printPreview(){if(!act().length||busy)return;const sz=$("pcs").value,[tw,th]=PSZ[sz],B=3,pw=900,ph=Math.round(pw*(th+2*B)/(tw+2*B)),cp=printRender(pw,ph),ov=document.createElement("div");
+ Object.assign(ov.style,{position:"fixed",inset:"0",background:"rgba(0,0,0,.95)",zIndex:"9999",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"12px"});
+ const wr=document.createElement("div");Object.assign(wr.style,{position:"relative",height:"84vh",aspectRatio:`${tw+2*B}/${th+2*B}`,maxWidth:"92vw"});
+ Object.assign(cp.style,{width:"100%",height:"100%",display:"block"});wr.appendChild(cp);
+ const tr=document.createElement("div"),ix=B/(tw+2*B)*100,iy=B/(th+2*B)*100;Object.assign(tr.style,{position:"absolute",left:ix+"%",right:ix+"%",top:iy+"%",bottom:iy+"%",border:"1px dashed #ffe100",pointerEvents:"none"});wr.appendChild(tr);
+ const bar=document.createElement("div");bar.style.cssText="display:flex;gap:10px;align-items:center;color:#ccc;font:12px/1.3 system-ui,sans-serif";
+ const mk=(tx,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=tx;b.onclick=fn;b.style.cssText="padding:8px 16px;border:1px solid #fff;background:#111;color:#fff;font:13px system-ui,sans-serif;cursor:pointer;border-radius:4px";return b};
+ const cl=()=>{ov.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")cl()};document.addEventListener("keydown",kd);
+ const note=document.createElement("span");note.textContent=`${sz} preview of the frame on screen. Dashed line = trim, outside it is bleed.`;
+ bar.append(mk("Export PDF",()=>{cl();$("pcb").click()}),mk("Close",cl),note);ov.append(wr,bar);ov.onclick=e=>{if(e.target===ov)cl()};document.body.appendChild(ov)}
 function pdfBuild(jpg,tw,th,B,SL){const k=72/25.4,m=v=>(v*k).toFixed(3),pw=tw+2*(B+SL),ph=th+2*(B+SL),x0=SL+B,x1=SL+B+tw,y0=SL+B,y1=SL+B+th,g=B+3,L=7;
  const enc=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
  let cs=`q ${m(tw+2*B)} 0 0 ${m(th+2*B)} ${m(SL)} ${m(SL)} cm /Im0 Do Q\n0.25 w 1 1 1 1 K\n`;const ln=(a,b,c,d)=>{cs+=`${m(a)} ${m(b)} m ${m(c)} ${m(d)} l S\n`};
@@ -316,18 +330,16 @@ function pdfBuild(jpg,tw,th,B,SL){const k=72/25.4,m=v=>(v*k).toFixed(3),pw=tw+2*
  o(6,`<< /Title (Echoes, Now, Next print cover) /Producer (Jeff) >>`);
  const xr=pos;let x=`xref\n0 7\n0000000000 65535 f \n`;for(let n=1;n<=6;n++)x+=String(off[n]).padStart(10,"0")+" 00000 n \n";x+=`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`;push(enc(x));
  return new Blob(parts,{type:"application/pdf"})}
+$("pcp").onclick=printPreview;
 $("pcb").onclick=async()=>{if(!act().length||busy)return;const sz=$("pcs").value,[tw,th]=PSZ[sz],dpi=+$("pcd").value,B=3,SL=12,pm=dpi/25.4,W=Math.round((tw+2*B)*pm),H=Math.round((th+2*B)*pm);
  if(W*H>2.7e8){toast("That size and resolution is too large for the browser. Lower the dpi.","error",5000);return}
  lock(true);msg(`rendering ${sz} cover · ${W}×${H}px…`);await new Promise(r=>setTimeout(r,40));
- const KS=["introW","titlePt","infoPt","subPt","creditPt","logoW","creditW"],keep={};KS.forEach(q=>keep[q]=S[q]);
- try{const f=44/S.introW;KS.forEach(q=>{S[q]=q==="introW"?44:S[q]*f});PRINTL=[[.26,.535,1.5],[.27,.045,-3],[.73,.105,2.5],[.735,.535,-2.5]];
-  const cp=document.createElement("canvas");cp.width=W;cp.height=H;const c=cp.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,W,H);
-  drawScene(c,W,H,tOff);drawInfo(c,W,H,1,1,0);
+ try{const cp=printRender(W,H);
   const bl=await new Promise(r=>cp.toBlob(r,"image/jpeg",.92));if(!bl)throw new Error("render failed");
   const jb=new Uint8Array(await bl.arrayBuffer()),pdf=pdfBuild({b:jb,w:W,h:H},tw,th,B,SL),a=document.createElement("a");a.href=URL.createObjectURL(pdf);a.download=`exhibition-cover-${sz}-${tw}x${th}mm.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   msg(`print cover saved · ${sz} · ${(pdf.size/1e6).toFixed(1)} MB`);toast("Print cover PDF saved","info",3000)}
  catch(e){msg("print cover failed: "+(e&&e.message||e));toast("Print cover failed: "+(e&&e.message||e),"error",6000)}
- finally{KS.forEach(q=>{S[q]=keep[q]});PRINTL=null;lock(false)}};
+ finally{lock(false)}};
 $("xv").onclick=async()=>{if(!act().length||busy)return;if(S.colRand)reseed();newRot();lock(true);const[w,h]=size(S.vidScale),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
  const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:Math.min(40e6,w*h*6)}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
