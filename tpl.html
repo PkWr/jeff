@@ -123,8 +123,8 @@ function drawInfo(c,w,h,t,IM,lo){const B=introBlocks(),N=B.length;if(!N||!act().
  const LO0=lo||0,e0f=l=>Math.max(0,pp*(TT-(l===0?LO0:0))/(show*.7)),cnt=l=>{const q=rngS(l*7919+23),e0=e0f(l);return Math.floor(e0)+(q()<e0%1?1:0)};let tot0=0;for(let l=0;l<loopI;l++)tot0+=cnt(l);const E=IM?N:cnt(loopI),rs=rngS(loopI*7919+23);rs();if(E<1)return;const cr=rngS(loopI*5381+CS()+41),LO=loopI===0?LO0:0,slot=IM?introGap():(TT-LO)/E,off=IM?0:((tot0%N)+N)%N,n2=PAL.length,ev=[];let pv=-1;
  for(let i=0;i<E;i++){let st=(IM?0:LO)+i*slot+(IM?0:(rs()-.5)*slot*(.3+.7*(1-pp)));if(!IM)st=Math.max(LO,Math.min(Math.max(LO,TT-show),st));else rs();let x=Math.floor(cr()*1e6)%Math.max(1,n2);if(n2>1&&x===pv)x=(x+1+Math.floor(cr()*1e6)%(n2-1))%n2;pv=x;ev.push({i,st,ci:x})}ev.sort((a,b)=>a.st-b.st);ev.forEach((q,k)=>{q.i=k;q.b=B[(off+k)%N]});
  const G=creditGeom(c,w,h),lw0=Math.min(w*S.logoW/100,sw-2*pad),lh0=LOGO.naturalWidth?lw0*LOGO.naturalHeight/LOGO.naturalWidth:lw0*.9;
- ev.forEach(({i,st,b,ci})=>{if(!b)return;const sh=b.kind==="credit"?Math.min(SH,h*.94):SH;let R=rngS(i*911+loopI*37+3),col=GS(SC(0,PAL.length?PAL[ci]:"#e8e8e8")),ang=(R()*2-1)*S.introAngle*Math.PI/180,px=b.kind==="credit"?w/2:w*(.5+(R()-.5)*.3),top=b.kind==="credit"?h/2-sh/2:Math.max(h*.02,Math.min(h*(.06+R()*.5),h-textNeed(c,b,w,sw,pad)-h*.03)),tilt=(R()<.5?-1:1)*.08,p=PRINTL?1:Math.max(0,Math.min(1,(u-st)/drop)),va=PRINTL?1:Math.max(0,Math.min(1,(st+show-u)/400));if(p<=0||va<=0)return;if(PRINTL&&PRINTL[i]){const q=PRINTL[i];px=w*q[0];top=h*q[1];ang=q[2]*Math.PI/180}
-  const kk=LK(),e=SE()?sm(p):1-Math.pow(1-p,3),s=1+(1-e)*.1*kk,py=top+sh/2;c.save();c.globalAlpha=SE()?sm(p)*sm(va):Math.min(1,p*3)*va;c.translate(px,py-(1-e)*h*.06*kk);c.rotate(ang+(1-e)*tilt*kk);c.scale(s,s);
+ ev.forEach(({i,st,b,ci})=>{if(!b)return;const sh=b.kind==="credit"?Math.min(SH,h*.94):SH;let SQK=1;let R=rngS(i*911+loopI*37+3),col=GS(SC(0,PAL.length?PAL[ci]:"#e8e8e8")),ang=(R()*2-1)*S.introAngle*Math.PI/180,px=b.kind==="credit"?w/2:w*(.5+(R()-.5)*.3),top=b.kind==="credit"?h/2-sh/2:Math.max(h*.02,Math.min(h*(.06+R()*.5),h-textNeed(c,b,w,sw,pad)-h*.03)),tilt=(R()<.5?-1:1)*.08,p=PRINTL?1:Math.max(0,Math.min(1,(u-st)/drop)),va=PRINTL?1:Math.max(0,Math.min(1,(st+show-u)/400));if(p<=0||va<=0)return;if(PRINTL&&PRINTL[i]){const q=PRINTL[i];px=w*q[0];top=h*q[1];ang=q[2]*Math.PI/180;SQK=q[3]||1}
+  const kk=LK(),e=SE()?sm(p):1-Math.pow(1-p,3),s=1+(1-e)*.1*kk,py=top+sh/2;c.save();c.globalAlpha=SE()?sm(p)*sm(va):Math.min(1,p*3)*va;c.translate(px,py-(1-e)*h*.06*kk);c.rotate(ang+(1-e)*tilt*kk);c.scale(s*SQK,s*SQK);
   c.shadowColor="rgba(0,0,0,.22)";c.shadowBlur=w*.006;c.shadowOffsetY=w*.002;c.fillStyle=col;c.fillRect(-sw/2,-sh/2,sw,sh);c.shadowColor="transparent";
   const blk=lum(col)>150;c.fillStyle=blk?"#000":"#fff";c.textBaseline="top";c.textAlign="left";
   if(b.kind==="logo"){if(LOGO.complete&&LOGO.naturalWidth)tint(c,LOGO,-sw/2+pad,-sh/2+pad,lw0,lh0,blk)}
@@ -303,20 +303,36 @@ const save=(blob,ext,w,h)=>{const a=document.createElement("a");a.href=URL.creat
 
 sec("Print cover",`<div class="row2"><div><div class="lbl">Paper size</div><select id="pcs"><option value="A1">A1 · 594 × 841 mm</option><option value="A0">A0 · 841 × 1189 mm</option><option value="A2">A2 · 420 × 594 mm</option><option value="A3">A3 · 297 × 420 mm</option></select></div><div><div class="lbl">Resolution</div><select id="pcd"><option value="200">200 dpi</option><option value="150">150 dpi</option><option value="300">300 dpi</option></select></div></div><button class="btn" id="pcp">Preview</button><button class="btn go" id="pcb">Export print cover PDF</button><div class="hint">Renders the frame on screen right now, so pause on a frame you like. Strips, duotone, shadows, colours and all the Project text come through. Adds 3 mm bleed and crop marks. The PDF is one image, in RGB.</div>`);
 const PSZ={A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420]};
+const PCL=(()=>{const d={size:44,rot:3,ov:25,sv:15,seed:1};try{Object.assign(d,JSON.parse(localStorage.getItem("exh_pcl")||"{}"))}catch(e){}return d})();
+const pcSave=()=>{try{localStorage.setItem("exh_pcl",JSON.stringify(PCL))}catch(e){}};
+function printLayout(){const s=PCL.size/100,o=PCL.ov/100,Z=[.4,.55,.6,1],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R0=rngS(PCL.seed*7331+11);let best=null,bs=1e9;
+ for(let n=0;n<(PCL.seed>1?80:1);n++){const R=n?R0:rngS(1),perm=PCL.seed>1&&n?[0,1,2,3].map(q=>[R0(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]):[2,0,1,3];
+  // slots: 0=TL 1=TR 2=BL 3=BR ; perm[block]=slot ; default title TL, info TR, logo BL, credit BR
+  const dflt=[2,0,1,3],pm=PCL.seed>1?perm:dflt,L=[];
+  for(let k=0;k<4;k++){const sl=pm[k],col=sl&1,row=sl>>1,J=()=>(R0()*2-1);
+   let cx=.5+(col?1:-1)*(s/2+.01-o*s*.42)+(PCL.seed>1?J()*o*.10:0),tp=row?(1-s-.025)-o*s*.30:.045+o*s*.22;if(PCL.seed>1)tp+=J()*o*.06;
+   const kk=1+(PCL.seed>1?J()*PCL.sv/100:0),sk=s*kk;cx=cl(cx,sk/2-.02,1-sk/2+.02);tp=cl(tp,-.01,1-sk+.01);const cyc=tp+sk/2;tp=cyc-s/2;
+   const rg=PCL.seed>1?J()*PCL.rot*(.45+.55*R0()):[-3,1.5,2.5,-2.5][k]*PCL.rot/3*(k===0?-1:1)*(k===0?-1:1);
+   L[k]=[cx,tp,PCL.seed>1?rg:[1.5,-3,2.5,-2.5][k]*PCL.rot/3,kk]}
+  let sc=0;for(let a=0;a<4;a++)for(let b2=a+1;b2<4;b2++){const A=L[a],B=L[b2],sa=s*A[3],sb=s*B[3],ay=A[1]+s/2-sa/2,by=B[1]+s/2-sb/2,zx0=A[0]-sa/2,zx1=zx0+sa*.85,zy0=ay,zy1=ay+sa*Z[a],ox=Math.max(0,Math.min(zx1,B[0]+sb/2)-Math.max(zx0,B[0]-sb/2)),oy=Math.max(0,Math.min(zy1,by+sb)-Math.max(zy0,by));sc+=ox*oy}
+  if(sc<bs){bs=sc;best=L}if(PCL.seed<=1)break}
+ return best}
 function printRender(W,H){const KS=["introW","titlePt","infoPt","subPt","creditPt","logoW","creditW"],keep={};KS.forEach(q=>keep[q]=S[q]);
- try{const f=44/S.introW;KS.forEach(q=>{S[q]=q==="introW"?44:S[q]*f});PRINTL=[[.26,.535,1.5],[.27,.045,-3],[.73,.105,2.5],[.735,.535,-2.5]];
+ try{const f=PCL.size/S.introW;KS.forEach(q=>{S[q]=q==="introW"?PCL.size:S[q]*f});PRINTL=printLayout();
   const cp=document.createElement("canvas");cp.width=W;cp.height=H;const c=cp.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,W,H);drawScene(c,W,H,tOff);drawInfo(c,W,H,1,1,0);return cp}
  finally{KS.forEach(q=>{S[q]=keep[q]});PRINTL=null}}
-function printPreview(){if(!act().length||busy)return;const sz=$("pcs").value,[tw,th]=PSZ[sz],B=3,pw=900,ph=Math.round(pw*(th+2*B)/(tw+2*B)),cp=printRender(pw,ph),ov=document.createElement("div");
+function printPreview(){if(!act().length||busy)return;const sz=$("pcs").value,[tw,th]=PSZ[sz],B=3,pw=900,ph=Math.round(pw*(th+2*B)/(tw+2*B)),ov=document.createElement("div");
  Object.assign(ov.style,{position:"fixed",inset:"0",background:"rgba(0,0,0,.95)",zIndex:"9999",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"12px"});
- const wr=document.createElement("div");Object.assign(wr.style,{position:"relative",height:"84vh",aspectRatio:`${tw+2*B}/${th+2*B}`,maxWidth:"92vw"});
- Object.assign(cp.style,{width:"100%",height:"100%",display:"block"});wr.appendChild(cp);
+ const wr=document.createElement("div");Object.assign(wr.style,{position:"relative",height:"80vh",aspectRatio:`${tw+2*B}/${th+2*B}`,maxWidth:"92vw"});
+ let cur=null;const paint=()=>{const cp=printRender(pw,ph);Object.assign(cp.style,{width:"100%",height:"100%",display:"block"});if(cur)wr.replaceChild(cp,cur);else wr.prepend(cp);cur=cp};
  const tr=document.createElement("div"),ix=B/(tw+2*B)*100,iy=B/(th+2*B)*100;Object.assign(tr.style,{position:"absolute",left:ix+"%",right:ix+"%",top:iy+"%",bottom:iy+"%",border:"1px dashed #ffe100",pointerEvents:"none"});wr.appendChild(tr);
- const bar=document.createElement("div");bar.style.cssText="display:flex;gap:10px;align-items:center;color:#ccc;font:12px/1.3 system-ui,sans-serif";
+ const bar=document.createElement("div");bar.style.cssText="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;color:#ccc;font:12px/1.3 system-ui,sans-serif";
  const mk=(tx,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=tx;b.onclick=fn;b.style.cssText="padding:8px 16px;border:1px solid #fff;background:#111;color:#fff;font:13px system-ui,sans-serif;cursor:pointer;border-radius:4px";return b};
  const cl=()=>{ov.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key==="Escape")cl()};document.addEventListener("keydown",kd);
  const note=document.createElement("span");note.textContent=`${sz} preview of the frame on screen. Dashed line = trim, outside it is bleed.`;
- bar.append(mk("Export PDF",()=>{cl();$("pcb").click()}),mk("Close",cl),note);ov.append(wr,bar);ov.onclick=e=>{if(e.target===ov)cl()};document.body.appendChild(ov)}
+ let tm2=0;const sl=(lab,key,min,max,unit)=>{const w=document.createElement("label");w.style.cssText="display:flex;gap:6px;align-items:center";const v=document.createElement("span");v.style.minWidth="38px";const i=document.createElement("input");i.type="range";i.style.width="110px";i.min=min;i.max=max;i.value=PCL[key];v.textContent=PCL[key]+unit;i.oninput=()=>{PCL[key]=+i.value;v.textContent=i.value+unit;pcSave();clearTimeout(tm2);tm2=setTimeout(paint,120)};w.append(lab,i,v);return w};
+ const shuf=mk("Shuffle layout",()=>{PCL.seed=Math.floor(Math.random()*1e6)+2;pcSave();paint()}),tidy=mk("Tidy grid",()=>{PCL.seed=1;pcSave();paint()});
+ bar.append(sl("Sheet size","size",30,70,"%"),sl("Rotation","rot",0,25,"°"),sl("Overlap","ov",0,100,"%"),sl("Scale variation","sv",0,60,"%"),shuf,tidy);const bar2=document.createElement("div");bar2.style.cssText=bar.style.cssText;bar2.append(mk("Export PDF",()=>{cl();$("pcb").click()}),mk("Close",cl),note);paint();ov.append(wr,bar,bar2);ov.onclick=e=>{if(e.target===ov)cl()};document.body.appendChild(ov)}
 function pdfBuild(jpg,tw,th,B,SL){const k=72/25.4,m=v=>(v*k).toFixed(3),pw=tw+2*(B+SL),ph=th+2*(B+SL),x0=SL+B,x1=SL+B+tw,y0=SL+B,y1=SL+B+th,g=B+3,L=7;
  const enc=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
  let cs=`q ${m(tw+2*B)} 0 0 ${m(th+2*B)} ${m(SL)} ${m(SL)} cm /Im0 Do Q\n0.25 w 1 1 1 1 K\n`;const ln=(a,b,c,d)=>{cs+=`${m(a)} ${m(b)} m ${m(c)} ${m(d)} l S\n`};
