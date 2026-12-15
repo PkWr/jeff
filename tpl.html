@@ -527,7 +527,7 @@ document.fonts&&document.fonts.load('600 20px "Fraunces Variable"');document.fon
    await new Promise(r=>{const f=n=>{const t=n-s;frame(x,w,h,Math.min(t,tot-1));prog(Math.min(1,t/tot));msg(`recording slide ${Math.min(N,Math.floor(t/D)+1)}/${N} · ${(t/1000).toFixed(0)}/${(tot/1000).toFixed(0)}s`);t<tot?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
    rec.stop();await done;const ext=mt.includes("mp4")?"mp4":"webm",bl=new Blob(ch,{type:mt}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=`exhibition-show-reel-${w}x${h}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);msg(`${ext} saved · ${N} slides · ${(bl.size/1e6).toFixed(1)} MB`)}
   catch(e){msg("show reel failed: "+e.message)}finally{prog(0);lock(false);$("rlExp").disabled=false;cache.clear()}};
- const _l=lock;}
+ try{if(sessionStorage.getItem("tab")==="reel")window.reelMode(true)}catch(e){}}
 if(!IMGS.length)$("orig").style.display="none";
 (async()=>{items=await Promise.all(IMGS.map(([n,s])=>load(s,n)));fitPreview();thumbs();requestAnimationFrame(tick);restoreRemembered()})();
 </script></body></html>
