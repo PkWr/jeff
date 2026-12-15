@@ -323,7 +323,7 @@ function printLayout(){const[tw,th]=pcDims(),ar=th/tw,o=PCL.ov/100,hA=PCL.area/1
    const rg=PCL.seed>1?J()*PCL.rot*(.45+.55*R0()):[1.5,-3,2.5,-2.5][k]*PCL.rot/3;L[k]=[cx,tp,rg,kk,col]}
   let sc=0;for(let a=0;a<4;a++)for(let b2=a+1;b2<4;b2++){const A=L[a],B=L[b2],wa=s*A[3],ha=hs*A[3],wb=s*B[3],hb=hs*B[3],ay=A[1]+hs/2-ha/2,by=B[1]+hs/2-hb/2,zx0=A[0]-wa/2,zx1=zx0+wa*.85,zy1=ay+ha*Z[a],ox=Math.max(0,Math.min(zx1,B[0]+wb/2)-Math.max(zx0,B[0]-wb/2)),oy=Math.max(0,Math.min(zy1,by+hb)-Math.max(ay,by));sc+=ox*oy}
   if(sc<bs){bs=sc;best=L}if(PCL.seed<=1)break}
- const ox=(PCL.ox||0)/100,oy=(PCL.oy||0)/100;best.forEach(b=>{b[0]+=ox;b[1]+=oy*(b[4]%2?-1:1)});
+ const ox=(PCL.ox||0)/100,oy=(PCL.oy||0)/100;best.forEach(b=>{b[0]+=ox});[0,1].forEach(pr=>{const m=best.filter(b=>b[4]%2===pr);if(!m.length)return;const ex=b=>{const hk=hs*b[3],tp=b[1]+hs/2-hk/2;return[tp,tp+hk]},lo=Math.max(...m.map(b=>-.01-ex(b)[0])),hi=Math.min(...m.map(b=>1.01-ex(b)[1])),d=Math.max(lo,Math.min(hi,oy*(pr?-1:1)));m.forEach(b=>{b[1]+=d})});
  return{L:best,s}}
 function printRender(W,H){const KS=["introW","titlePt","infoPt","subPt","creditPt","logoW","creditW"],keep={};KS.forEach(q=>keep[q]=S[q]);
  try{const pl=printLayout(),f=pl.s*100/S.introW;KS.forEach(q=>{S[q]=q==="introW"?pl.s*100:S[q]*f});PRINTL=pl.L;
